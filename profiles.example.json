@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Example: General Local GGUF (CUDA)",
+    "exe": "C:\\AI\\runtimes\\llama.cpp\\llama-server.exe",
+    "model": "C:\\AI\\models\\your-model-Q4_K_M.gguf",
+    "projector": "",
+    "port": 8797,
+    "context": 8192,
+    "layers": 99,
+    "moe": "",
+    "kv_k": "q8_0",
+    "kv_v": "q8_0",
+    "batch": 512,
+    "ubatch": 512,
+    "flash_attn": true,
+    "lazy": false,
+    "extra_args": "",
+    "max_tokens": 2048,
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 40,
+    "min_p": 0.05,
+    "repeat_penalty": 1.05,
+    "presence_penalty": 0.0,
+    "enable_thinking": null,
+    "reasoning_effort": null,
+    "seed": -1,
+    "notes": "Copy this file to profiles.json and update exe/model paths for your machine."
+  }
+]

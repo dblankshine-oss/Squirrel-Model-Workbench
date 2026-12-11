@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squirrel Labs | Model Workbench</title>
+<style>
+  :root {
+    --bg: #10151d;
+    --panel: #19222e;
+    --well: #111923;
+    --border: #344252;
+    --input-border: #425369;
+    --text: #e4eaf2;
+    --muted: #98a8bb;
+    --label: #a9bbcc;
+    --accent: #91d9b4;
+    --blue: #82b9ff;
+    --amber: #e6b765;
+    --coral: #ff9f87;
+    --purple: #c3a6ff;
+    --cyan: #76e4f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13.5px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  header {
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #131a24;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: 0.3px; }
+  h2 { font-size: 14px; color: #a9c4d8; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.6px; }
+  small, .muted { color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--well);
+    color: var(--accent);
+  }
+  .pill.busy { color: var(--amber); border-color: #6b5630; }
+  .pill.off { color: var(--coral); border-color: #6b3b30; }
+  main { padding: 14px; display: grid; grid-template-columns: 330px minmax(360px, 1fr) 330px; gap: 14px; }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
+  label { display: block; margin: 8px 0 3px; color: var(--label); font-size: 12.5px; }
+  input, select, textarea, button {
+    font: inherit;
+    color: inherit;
+    background: var(--well);
+    border: 1px solid var(--input-border);
+    border-radius: 5px;
+    padding: 7px 9px;
+    width: 100%;
+  }
+  input[type="checkbox"] { width: auto; vertical-align: middle; margin-right: 6px; }
+  button { cursor: pointer; background: #294358; font-weight: 500; transition: background 0.12s; }
+  button:hover:not(:disabled) { background: #365b70; }
+  button:disabled { opacity: 0.48; cursor: default; }
+  button.secondary { background: #1d2a38; }
+  button.danger { background: #4a2626; border-color: #703939; }
+  button.danger:hover:not(:disabled) { background: #633232; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > * { flex: 1; }
+  .row > button.fit, .fit { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .metric { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+  .tile { background: var(--well); padding: 8px 10px; border-radius: 6px; border: 1px solid #232f3d; }
+  .tile strong { display: block; font-size: 18px; color: var(--accent); margin-top: 2px; }
+  .tile small { font-size: 11px; display: block; }
+  canvas { width: 100%; height: 130px; background: var(--well); border-radius: 6px; border: 1px solid #232f3d; display: block; margin-top: 6px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.4 Consolas, monospace; margin: 0; }
+  #logs { max-height: 220px; overflow: auto; background: var(--well); padding: 8px; border-radius: 6px; border: 1px solid #232f3d; }
+  #chat {
+    height: 380px;
+    overflow: auto;
+    background: var(--well);
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #232f3d;
+  }
+  .msg { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #222e3c; }
+  .msg:last-child { border-bottom: none; margin-bottom: 0; }
+  .msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .msg-role { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--blue); font-weight: 700; }
+  .msg-role.assistant { color: var(--accent); }
+  .msg-copy { width: auto; padding: 2px 7px; font-size: 11px; background: #1d2a38; border-color: #344252; color: var(--muted); }
+  .msg-copy:hover { color: var(--text); }
+  .reason-box {
+    margin: 4px 0 8px;
+    padding: 7px 10px;
+    border-left: 2px solid #425369;
+    background: #141c27;
+    border-radius: 4px;
+    color: #9fb0c4;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .reason-box summary { color: #8aa2bd; font-size: 12px; font-weight: 600; }
+  .reason-body { margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .trunc-note {
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-left: 2px solid var(--amber);
+    background: #221d14;
+    color: var(--amber);
+    font-size: 12px;
+    border-radius: 4px;
+  }
+  .md p { margin: 0 0 8px; }
+  .md p:last-child { margin-bottom: 0; }
+  .md pre { background: #0b1017; padding: 9px; border-radius: 5px; border: 1px solid #2a3748; margin: 6px 0; overflow-x: auto; }
+  .md code { background: #1c2633; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12.5px; }
+  .md pre code { background: none; padding: 0; }
+  .md ul, .md ol { margin: 4px 0 8px 18px; padding: 0; }
+  .md h1, .md h2, .md h3 { margin: 8px 0 4px; font-size: 14px; color: #c7d9ea; text-transform: none; }
+  details { margin-top: 8px; background: #141c27; border: 1px solid #2a3646; border-radius: 6px; padding: 6px 9px; }
+  summary { cursor: pointer; color: #a9c4d8; font-weight: 500; user-select: none; }
+  .wide { grid-column: 1 / -1; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; background: #1f2c3b; border: 1px solid #35475c; color: var(--blue); margin-top: 4px; }
+  .badge.warn { color: var(--amber); border-color: #6b5630; }
+  .badge.ok { color: var(--accent); border-color: #36634b; }
+  .entry { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .entry a { color: #98d6f6; overflow-wrap: anywhere; text-decoration: none; }
+  .entry a:hover { text-decoration: underline; }
+  #catalog { max-height: 320px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #293646; vertical-align: top; }
+  th { color: #a9c4d8; font-weight: 600; background: #141c26; position: sticky; top: 0; }
+  .table-wrap { max-height: 280px; overflow: auto; border: 1px solid #283444; border-radius: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; margin-top: 4px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  textarea { resize: vertical; }
+  #error { color: #ffb9a1; margin-top: 8px; font-size: 12.5px; min-height: 18px; }
+  @media (max-width: 1120px) { main { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="7" fill="#1e2b3a" stroke="#3c5268"/>
+      <path d="M21 22c3.5 0 5.5-2.6 5.5-6.2 0-3.2-2.1-5.8-4.7-5.8-1.5 0-2.4.8-2.8 1.6-.6-1.8-2.2-3.1-4.3-3.1-2.5 0-4.4 1.9-4.7 4.4-1.7.4-3 1.9-3 3.8 0 2.1 1.6 3.8 3.8 3.8h2.2v1.5h8z" fill="#91d9b4"/>
+      <circle cx="13.5" cy="12.5" r="1.1" fill="#10151d"/>
+    </svg>
+    <div>
+      <h1>SQUIRREL LABS <span class="muted">/ Model Workbench</span></h1>
+      <small id="hdr_sub">Standalone Local Inference Laboratory · v0.3.0</small>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="runtime-pill" class="badge">Runtime: not inspected</span>
+    <span id="status" class="pill">CONNECTING</span>
+    <button class="fit danger" onclick="shutdownWorkbench()" title="Stop model and shut down workbench server">Shutdown</button>
+  </div>
+</header>
+
+<main>
+  <!-- 01 / MODEL & RUNTIME CONTROL -->
+  <section>
+    <h2>01 / Model &amp; Runtime Control</h2>
+
+    <div id="running_cfg_box" style="background:var(--well);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:12px">
+      <div class="row" style="margin-bottom:3px">
+        <strong style="color:var(--accent)">Currently Running Configuration</strong>
+        <button class="fit secondary" style="padding:2px 7px;font-size:11px" onclick="syncFormToRunning(true)" title="Copy running server config into form below">Sync Form</button>
+      </div>
+      <div id="running_cfg_body" class="muted">No model currently running.</div>
+    </div>
+
+    <div style="font-size:11.5px;color:var(--blue);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px">Proposed Configuration (Next Launch)</div>
+    <label>Saved Launch Profile</label>
+    <div class="row">
+      <select id="profile_select" onchange="applySelectedProfile()">
+        <option value="">-- Select profile --</option>
+      </select>
+      <button class="fit secondary" onclick="saveProfilePrompt()">Save</button>
+      <button class="fit secondary" onclick="deleteSelectedProfile()">Del</button>
+    </div>
+
+    <label>Detected llama-server Runtime</label>
+    <select id="runtime_select" onchange="selectRuntime()">
+      <option value="">Select discovered runtime or enter path below</option>
+    </select>
+
+    <label>llama-server.exe Path</label>
+    <div class="row">
+      <input id="exe" placeholder="C:\path\to\llama.cpp\llama-server.exe" onchange="inspectExe()">
+      <button class="fit secondary" onclick="browse('exe', 'exe')">Browse…</button>
+    </div>
+    <div id="rt_badge"></div>
+
+    <label>Model Discovery Folder</label>
+    <div class="row">
+      <input id="root" placeholder="C:\path\to\models">
+      <button class="fit secondary" onclick="browse('folder', 'root')">Browse…</button>
+      <button class="fit" onclick="scan()">Scan</button>
+    </div>
+
+    <label>Discovered GGUF Models</label>
+    <select id="found" onchange="if(this.value)$('model').value=this.value">
+      <option value="">Select discovered model</option>
+    </select>
+
+    <label>GGUF Model Path (first shard)</label>
+    <div class="row">
+      <input id="model" placeholder="C:\path\to\models\model.gguf">
+      <button class="fit secondary" onclick="browse('model', 'model')">Browse…</button>
+    </div>
+
+    <label>Vision Projector (optional mmproj)</label>
+    <div class="row">
+      <input id="projector" placeholder="Optional mmproj-*.gguf">
+      <button class="fit secondary" onclick="browse('projector', 'projector')">Browse…</button>
+    </div>
+
+    <div class="grid3">
+      <div><label>Context</label><input id="context" type="number" value="4096" min="256"></div>
+      <div><label>GPU Layers</label><input id="layers" type="number" value="99"></div>
+      <div><label>CPU MoE</label><input id="moe" type="number" min="0" placeholder="opt"></div>
+    </div>
+
+    <details>
+      <summary>Advanced Launch &amp; Sampling Parameters</summary>
+      <div class="grid2">
+        <div>
+          <label>KV Cache K</label>
+          <select id="kv_k"><option value="">Default (f16)</option><option value="f16">f16</option><option value="q8_0">q8_0</option><option value="q4_0">q4_0</option></select>
+        </div>
+        <div>
+          <label>KV Cache V</label>
+          <select id="kv_v"><option value="">Default (f16)</option><option value="f16">f16</option><option value="q8_0">q8_0</option><option value="q4_0">q4_0</option></select>
+        </div>
+        <div><label>Batch (-b)</label><input id="batch" type="number" value="512" min="32"></div>
+        <div><label>UBatch (-ub)</label><input id="ubatch" type="number" value="512" min="32"></div>
+      </div>
+      <div style="margin-top:8px">
+        <label><input id="flash_attn" type="checkbox" checked>Flash Attention (-fa on)</label>
+        <label><input id="lazy" type="checkbox">Lazy mmap loading (--load-mode mmap --lazy-mode on)</label>
+      </div>
+      <label>Extra CLI Arguments (emerging architectures)</label>
+      <input id="extra_args" placeholder="e.g. --reasoning-format deepseek">
+      <label>Inference Port Override (default 8797)</label>
+      <input id="port" type="number" value="8797" min="1024" max="65535">
+      <div class="grid3">
+        <div><label>Max Tokens</label><input id="max_tokens" type="number" value="2048"></div>
+        <div><label>Temp</label><input id="temperature" type="number" step="0.05" value="0.2"></div>
+        <div><label>Top P</label><input id="top_p" type="number" step="0.05" value="0.9"></div>
+        <div><label>Top K</label><input id="top_k" type="number" value="40"></div>
+        <div><label>Min P</label><input id="min_p" type="number" step="0.01" value="0.05"></div>
+        <div><label>Repeat Pen</label><input id="repeat_penalty" type="number" step="0.05" value="1.05"></div>
+      </div>
+      <div class="grid2">
+        <div><label>Presence Pen</label><input id="presence_penalty" type="number" step="0.1" value="0.0"></div>
+        <div><label>Seed (-1 = random)</label><input id="seed" type="number" value="-1"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="secondary" onclick="exportCurrentConfig()">Export Config JSON</button>
+      </div>
+    </details>
+
+    <div class="row" style="margin-top:10px">
+      <button onclick="start()">Start Model</button>
+      <button class="danger" onclick="stop()">Stop Model</button>
+    </div>
+    <div id="error"></div>
+  </section>
+
+  <!-- 02 / CONVERSATION & BENCHMARK -->
+  <section>
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">02 / Conversation &amp; Benchmark</h2>
+      <select id="reason_mode" class="fit" title="Reasoning display mode (UI only)" onchange="applyReasonMode()">
+        <option value="inline" selected>Reasoning: Inline</option>
+        <option value="collapsed">Reasoning: Collapsed</option>
+        <option value="hidden">Reasoning: Hidden</option>
+      </select>
+      <button class="fit secondary" onclick="copyConversation()">Copy Conversation</button>
+    </div>
+    <div id="chat"></div>
+
+    <label>Benchmark Preset</label>
+    <div class="row">
+      <select id="bench_preset">
+        <option value="baseline-v1">Baseline v1: Correlation vs Causation + 17 × 23</option>
+        <option value="code-py">Code Gen: Python LRU Cache with O(1) get/put</option>
+        <option value="tech-summary">Technical Summary: KV Cache Quantization Tradeoffs</option>
+      </select>
+      <button id="bench" class="fit" onclick="run(true)">Run Benchmark</button>
+    </div>
+
+    <label>Prompt <small>(Enter to send, Shift+Enter for newline)</small></label>
+    <textarea id="prompt" rows="3" placeholder="Ask the local model..."></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="send" onclick="run(false)">Send Prompt</button>
+      <button id="stop_gen" class="fit danger" onclick="stopGeneration()" disabled>Stop Generation</button>
+      <select id="enable_thinking" class="fit" title="Template thinking mode">
+        <option value="auto">Thinking: Auto</option>
+        <option value="low">Thinking: Low Effort</option>
+        <option value="true">Thinking: On</option>
+        <option value="false">Thinking: Off</option>
+      </select>
+      <button class="fit secondary" onclick="clearChat()">Clear</button>
+    </div>
+
+    <div class="metric" id="infer_stats" style="margin-top:10px">
+      <div class="tile"><small>TTFT / Total</small><strong id="st_ttft">—</strong></div>
+      <div class="tile"><small>Prompt / Gen Speed</small><strong id="st_tps">—</strong></div>
+      <div class="tile"><small>Context (Used / Alloc)</small><strong id="st_ctx">Unavailable</strong></div>
+      <div class="tile"><small>Speculative Decoding</small><strong id="st_spec">Unavailable</strong></div>
+    </div>
+    <div id="req_params_line" class="muted" style="margin-top:6px;font-size:11.5px">Actual request parameters: none sent yet.</div>
+  </section>
+
+  <!-- 03 / LIVE HARDWARE TELEMETRY -->
+  <section>
+    <h2>03 / Live Hardware Telemetry</h2>
+    <small id="gpu">GPU pending...</small>
+    <div class="metric" id="metrics"></div>
+
+    <label>GPU / VRAM / RAM / CPU (%)</label>
+    <canvas id="graph_pct" width="300" height="130"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--accent)"></i>GPU</span>
+      <span><i class="dot" style="background:var(--blue)"></i>VRAM</span>
+      <span><i class="dot" style="background:var(--amber)"></i>RAM</span>
+      <span><i class="dot" style="background:var(--purple)"></i>CPU</span>
+    </div>
+
+    <label>SSD Activity (MiB/s)</label>
+    <canvas id="graph_disk" width="300" height="100"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--cyan)"></i>Read</span>
+      <span><i class="dot" style="background:var(--coral)"></i>Write</span>
+    </div>
+
+    <div class="row" style="margin-top:12px; margin-bottom:4px">
+      <h2 style="margin:0">Server Logs</h2>
+      <button class="fit secondary" style="padding:3px 8px;font-size:11px" onclick="pauseLogs=!pauseLogs;this.textContent=pauseLogs?'Resume':'Pause'">Pause</button>
+    </div>
+    <pre id="logs"></pre>
+  </section>
+
+  <!-- 04 / LABORATORY NOTEBOOK & COMPARISON -->
+  <section class="wide">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0">04 / Laboratory Notebook &amp; Model Comparison</h2>
+      <button class="fit secondary" onclick="historyLoad()">Refresh</button>
+      <button class="fit secondary" onclick="compareSelected()">Compare Selected</button>
+      <button class="fit secondary" onclick="window.open('/export?format=json')">Export JSON</button>
+      <button class="fit secondary" onclick="window.open('/export?format=csv')">Export CSV</button>
+      <button class="fit secondary" onclick="window.open('/export?format=md')">Export MD</button>
+    </div>
+    <div id="compare_box" style="display:none; margin-bottom:10px; padding:10px; background:var(--well); border:1px solid var(--border); border-radius:6px"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Cmp</th><th>Date</th><th>Label</th><th>Model</th><th>Build</th><th>TTFT</th><th>Total</th><th>Prompt t/s</th><th>Gen t/s</th><th>Peak VRAM</th></tr>
+        </thead>
+        <tbody id="history_body"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <small>Results stored locally in <code>results.jsonl</code>. Unsupported server metrics are explicitly marked Unavailable.</small>
+      <small class="fit">External Memory Hook: <span class="badge">Standalone (Inactive)</span></small>
+    </div>
+  </section>
+
+  <!-- 05 / MODEL DISCOVERY CATALOG -->
+  <section class="wide">
+    <h2>05 / Model Discovery Catalog (Pinned Snapshot)</h2>
+    <div class="row">
+      <input id="filter" placeholder="Search repository names, revision SHAs, or notes..." oninput="renderCatalog()">
+      <select id="category" onchange="renderCatalog()"><option value="">All runtime categories</option></select>
+    </div>
+    <p id="count" class="muted" style="margin:6px 0"></p>
+    <div id="catalog"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const BENCH_PROMPTS = {
+  'baseline-v1': 'Explain the difference between correlation and causation, give one concrete counterexample, then solve 17 × 23 and verify your result.',
+  'code-py': 'Write a clean, thread-safe Python LRU cache class with O(1) get and put operations, plus a brief unit test.',
+  'tech-summary': 'Summarize the memory-bandwidth and perplexity tradeoffs between f16, q8_0, and q4_0 KV cache quantization in local LLM inference.'
+};
+
+let messages = [], transcript = [], catalog = [], profiles = [], historyRows = [];
+let samplesPct = [], samplesDisk = [], lastDisk = null;
+let ready = false, running = false, pauseLogs = false, lastSyncedKey = null, isGenerating = false;
+
+const persistFields = ['exe','root','model','projector','context','layers','moe','kv_k','kv_v','batch','ubatch','extra_args','port','max_tokens','temperature','top_p','top_k','min_p','repeat_penalty','presence_penalty','enable_thinking','reason_mode','seed'];
+for (const k of persistFields) {
+  const saved = localStorage.getItem('wb_' + k);
+  if (saved !== null && $(k)) $(k).value = saved;
+  if ($(k)) $(k).addEventListener('change', () => localStorage.setItem('wb_' + k, $(k).value));
+}
+
+async function api(path, data) {
+  const r = await fetch(path, data === undefined ? {} : {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  const j = await r.json();
+  if (!r.ok) throw Error(j.error || r.status);
+  return j;
+}
+
+function setError(e) { $('error').textContent = e ? String(e) : ''; }
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderMd(src) {
+  const blocks = [];
+  let text = escHtml(src).replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    blocks.push(`<pre><code>${code}</code></pre>`);
+    return `\x00BLOCK${blocks.length - 1}\x00`;
+  });
+  text = text
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/^\s*[-*] (.+)$/gm, '<li>$1</li>');
+  text = text.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+  text = text.split(/\n{2,}/).map(p => p.startsWith('<h') || p.startsWith('<ul') || p.startsWith('\x00BLOCK') ? p : `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  return text.replace(/\x00BLOCK(\d+)\x00/g, (_, i) => blocks[i]);
+}
+
+function getReasonMode() {
+  return $('reason_mode') ? $('reason_mode').value : 'inline';
+}
+
+function applyReasonMode() {
+  const mode = getReasonMode();
+  localStorage.setItem('wb_reason_mode', mode);
+  document.querySelectorAll('.reason-box').forEach(el => {
+    if (mode === 'hidden') {
+      el.style.display = 'none';
+    } else {
+      el.style.display = el.dataset.hasReason === '1' ? 'block' : 'none';
+      el.open = (mode === 'inline');
+    }
+  });
+}
+
+function formatEntryText(entry) {
+  if (entry.role === 'user') return `YOU:\n${entry.content}`;
+  const parts = ['MODEL:'];
+  if (entry.reasoning) parts.push(`[Reasoning]\n${entry.reasoning}`);
+  if (entry.content) parts.push(`[Answer]\n${entry.content}`);
+  if (entry.notice) parts.push(`[Notice]\n${entry.notice}`);
+  return parts.join('\n\n');
+}
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    }
+  } catch (e) { setError('Clipboard copy failed: ' + e); }
+}
+
+function copyConversation() {
+  if (!transcript.length) return;
+  copyText(transcript.map(formatEntryText).join('\n\n---\n\n'));
+}
+
+function appendMessage(role, content) {
+  const entry = { role, reasoning: '', content: role === 'user' ? content : '', notice: '' };
+  transcript.push(entry);
+
+  const div = document.createElement('div');
+  div.className = 'msg';
+  const head = document.createElement('div');
+  head.className = 'msg-head';
+  const r = document.createElement('div');
+  r.className = 'msg-role ' + (role === 'assistant' ? 'assistant' : 'user');
+  r.textContent = role === 'assistant' ? 'MODEL' : 'YOU';
+  head.append(r);
+
+  let reasonBox = null, reasonBody = null, noticeEl = null;
+  if (role === 'assistant') {
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'msg-copy';
+    copyBtn.textContent = 'Copy Complete Response';
+    copyBtn.onclick = () => copyText(formatEntryText(entry), copyBtn);
+    head.append(copyBtn);
+
+    reasonBox = document.createElement('details');
+    reasonBox.className = 'reason-box';
+    reasonBox.dataset.hasReason = '0';
+    reasonBox.style.display = 'none';
+    reasonBox.open = (getReasonMode() === 'inline');
+    const sum = document.createElement('summary');
+    sum.textContent = 'Reasoning';
+    reasonBody = document.createElement('div');
+    reasonBody.className = 'reason-body';
+    reasonBox.append(sum, reasonBody);
+
+    noticeEl = document.createElement('div');
+    noticeEl.className = 'trunc-note';
+    noticeEl.style.display = 'none';
+  }
+
+  const body = document.createElement('div');
+  body.className = 'md';
+  body.innerHTML = renderMd(content);
+
+  div.append(head);
+  if (reasonBox) div.append(reasonBox);
+  div.append(body);
+  if (noticeEl) div.append(noticeEl);
+  $('chat').append(div);
+  $('chat').scrollTop = $('chat').scrollHeight;
+  return { entry, body, reasonBox, reasonBody, noticeEl };
+}
+
+async function stopGeneration() {
+  if (!isGenerating) return;
+  $('stop_gen').disabled = true;
+  try { await api('/cancel', {}); } catch (e) { setError(e); }
+}
+
+async function clearChat() {
+  if (isGenerating) {
+    await stopGeneration();
+    await new Promise(r => setTimeout(r, 200));
+  }
+  messages = [];
+  transcript = [];
+  $('chat').innerHTML = '';
+}
+
+async function browse(mode, targetId) {
+  try {
+    const cur = $(targetId).value.trim();
+    const init = mode === 'folder' ? cur : (cur ? cur.replace(/[\\/][^\\/]+$/, '') : '');
+    const j = await api('/browse', { mode, initialdir: init });
+    if (j.path) {
+      $(targetId).value = j.path;
+      localStorage.setItem('wb_' + targetId, j.path);
+      if (targetId === 'exe') inspectExe();
+    }
+  } catch (e) { setError(e); }
+}
+
+async function loadRuntimes() {
+  try {
+    const list = await api('/runtimes');
+    const sel = $('runtime_select');
+    sel.replaceChildren(new Option('Select discovered runtime...', ''));
+    for (const rt of list) {
+      const label = `b${rt.build || '?'} (${rt.cuda_version || 'CPU'}) — ${rt.path}`;
+      sel.add(new Option(label, rt.path));
+    }
+    if (!$('exe').value && list.length) {
+      $('exe').value = list[0].path;
+      inspectExe();
+    } else if ($('exe').value) {
+      inspectExe();
+    }
+  } catch (e) {}
+}
+
+function selectRuntime() {
+  if ($('runtime_select').value) {
+    $('exe').value = $('runtime_select').value;
+    localStorage.setItem('wb_exe', $('exe').value);
+    inspectExe();
+  }
+}
+
+async function inspectExe() {
+  const exe = $('exe').value.trim();
+  if (!exe) { $('rt_badge').innerHTML = ''; return; }
+  try {
+    const info = await api('/runtime/inspect', { exe });
+    if (!info.exists) {
+      $('rt_badge').innerHTML = `<span class="badge warn">Executable not found</span>`;
+      $('runtime-pill').textContent = 'Runtime: missing';
+      return;
+    }
+    const q4 = info.qwen4_ready_build ? '<span class="badge ok">Qwen4 Ready (b12973+)</span>' : '<span class="badge warn">Build &lt; b12973 (No Qwen4)</span>';
+    $('rt_badge').innerHTML = `<span class="badge">${escHtml(info.version)}</span> <span class="badge">${escHtml(info.cuda_version || 'No CUDA DLLs')}</span> ${q4}`;
+    $('runtime-pill').textContent = `Runtime: b${info.build || '?'} · ${info.cuda_version || 'CPU'}`;
+  } catch (e) { setError(e); }
+}
+
+async function loadProfiles() {
+  try {
+    profiles = await api('/profiles');
+    const sel = $('profile_select');
+    sel.replaceChildren(new Option('-- Select saved profile --', ''));
+    for (const p of profiles) sel.add(new Option(p.name, p.name));
+    if (lastActiveCfg && lastActiveCfg.profile_name) sel.value = lastActiveCfg.profile_name;
+  } catch (e) {}
+}
+
+function applySelectedProfile() {
+  const name = $('profile_select').value;
+  const p = profiles.find(x => x.name === name);
+  if (!p) return;
+  for (const k of ['exe','model','projector','context','layers','moe','kv_k','kv_v','batch','ubatch','extra_args','port','max_tokens','temperature','top_p','top_k','min_p','repeat_penalty','presence_penalty','seed']) {
+    if (p[k] !== undefined && $(k)) $(k).value = p[k];
+  }
+  $('enable_thinking').value = p.reasoning_effort === 'low' ? 'low' : (p.enable_thinking === false ? 'false' : (p.enable_thinking === true ? 'true' : 'auto'));
+  $('flash_attn').checked = !!p.flash_attn;
+  $('lazy').checked = !!p.lazy;
+  inspectExe();
+  if (p.prospective) {
+    setError(`Prospective Stage D profile (${p.source_url}). Requires llama.cpp b${p.min_build}+ and authorized weights.`);
+  } else {
+    setError(p.notes || '');
+  }
+}
+
+async function saveProfilePrompt() {
+  const name = prompt('Profile name:', $('profile_select').value || '');
+  if (!name) return;
+  const data = {
+    name,
+    exe: $('exe').value, model: $('model').value, projector: $('projector').value,
+    context: Number($('context').value), layers: Number($('layers').value), moe: $('moe').value,
+    kv_k: $('kv_k').value, kv_v: $('kv_v').value, batch: Number($('batch').value), ubatch: Number($('ubatch').value),
+    flash_attn: $('flash_attn').checked, lazy: $('lazy').checked, extra_args: $('extra_args').value,
+    max_tokens: Number($('max_tokens').value), temperature: Number($('temperature').value),
+    top_p: Number($('top_p').value), top_k: Number($('top_k').value),
+    min_p: Number($('min_p').value), repeat_penalty: Number($('repeat_penalty').value),
+    presence_penalty: Number($('presence_penalty').value),
+    enable_thinking: $('enable_thinking').value === 'auto' ? null : ($('enable_thinking').value !== 'false'),
+    reasoning_effort: $('enable_thinking').value === 'low' ? 'low' : null,
+    port: Number($('port').value || 8797),
+    seed: Number($('seed').value)
+  };
+  try {
+    await api('/profiles', data);
+    await loadProfiles();
+    $('profile_select').value = name;
+    setError(`Saved profile "${name}".`);
+  } catch (e) { setError(e); }
+}
+
+async function deleteSelectedProfile() {
+  const name = $('profile_select').value;
+  if (!name || !confirm(`Delete profile "${name}"?`)) return;
+  try {
+    await api('/profiles/delete', { name });
+    await loadProfiles();
+    setError(`Deleted profile "${name}".`);
+  } catch (e) { setError(e); }
+}
+
+function exportCurrentConfig() {
+  const cfg = {
+    exe: $('exe').value, model: $('model').value, projector: $('projector').value,
+    context: Number($('context').value), layers: Number($('layers').value), moe: $('moe').value,
+    kv_k: $('kv_k').value, kv_v: $('kv_v').value, batch: Number($('batch').value), ubatch: Number($('ubatch').value),
+    flash_attn: $('flash_attn').checked, lazy: $('lazy').checked, extra_args: $('extra_args').value
+  };
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'workbench_launch_config.json';
+  a.click();
+}
+
+async function scan() {
+  try {
+    const j = await api('/scan', { root: $('root').value });
+    $('found').replaceChildren(
+      new Option(`Select discovered model (${j.models.length})`, ''),
+      ...j.models.map(x => new Option(`${x.name} (${x.size_gib} GiB)`, x.path))
+    );
+    setError(`${j.models.length} GGUF models and ${j.projectors.length} projectors discovered.`);
+  } catch (e) { setError(e); }
+}
+
+async function start() {
+  try {
+    const p = $('port').value || '8797';
+    setError(`Starting dedicated llama-server on port ${p}...`);
+    await api('/start', {
+      profile_name: $('profile_select').value || '',
+      exe: $('exe').value, model: $('model').value, projector: $('projector').value,
+      context: $('context').value, layers: $('layers').value, moe: $('moe').value,
+      kv_k: $('kv_k').value, kv_v: $('kv_v').value, batch: $('batch').value, ubatch: $('ubatch').value,
+      flash_attn: $('flash_attn').checked, lazy: $('lazy').checked, extra_args: $('extra_args').value,
+      port: p,
+      max_tokens: Number($('max_tokens').value), temperature: Number($('temperature').value),
+      top_p: Number($('top_p').value), top_k: Number($('top_k').value),
+      min_p: Number($('min_p').value), repeat_penalty: Number($('repeat_penalty').value),
+      presence_penalty: Number($('presence_penalty').value),
+      enable_thinking: $('enable_thinking').value === 'auto' ? null : ($('enable_thinking').value !== 'false'),
+      reasoning_effort: $('enable_thinking').value === 'low' ? 'low' : null,
+      seed: Number($('seed').value)
+    });
+  } catch (e) { setError(e); }
+}
+
+async function stop() {
+  try { await api('/stop', {}); setError('Stopped server.'); } catch (e) { setError(e); }
+}
+
+async function shutdownWorkbench() {
+  if (!confirm('Stop any running model and shut down Squirrel Workbench?')) return;
+  try { await api('/shutdown', {}); $('status').textContent = 'SHUT DOWN'; } catch (e) {}
+}
+
+async function run(bench) {
+  const p = bench ? BENCH_PROMPTS[$('bench_preset').value] : $('prompt').value.trim();
+  if (!p || !ready) return;
+  const m = bench ? [{ role: 'user', content: p }] : [...messages, { role: 'user', content: p }];
+  isGenerating = true;
+  $('send').disabled = $('bench').disabled = true;
+  $('stop_gen').disabled = false;
+  if (!bench) $('prompt').value = '';
+  appendMessage('user', p);
+  const slot = appendMessage('assistant', '…');
+  let out = '', reason = '';
+  try {
+    const r = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: m,
+        max_tokens: $('max_tokens').value,
+        temperature: $('temperature').value,
+        top_p: $('top_p').value,
+        top_k: $('top_k').value,
+        min_p: $('min_p').value,
+        repeat_penalty: $('repeat_penalty').value,
+        presence_penalty: $('presence_penalty').value,
+        enable_thinking: $('enable_thinking').value === 'auto' ? null : ($('enable_thinking').value !== 'false'),
+        reasoning_effort: $('enable_thinking').value === 'low' ? 'low' : null,
+        seed: $('seed').value,
+        label: bench ? $('bench_preset').value : 'chat',
+        model: $('model').value
+      })
+    });
+    if (!r.ok) throw Error((await r.json()).error);
+    const reader = r.body.getReader(), decoder = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line) continue;
+        const j = JSON.parse(line);
+        if (j.error) throw Error(j.error);
+        if (j.reasoning) {
+          reason += j.reasoning;
+          slot.entry.reasoning = reason;
+          slot.reasonBody.textContent = reason;
+          slot.reasonBox.dataset.hasReason = '1';
+          if (getReasonMode() !== 'hidden') {
+            slot.reasonBox.style.display = 'block';
+            slot.reasonBox.open = (getReasonMode() === 'inline');
+          }
+          $('chat').scrollTop = $('chat').scrollHeight;
+        }
+        if (j.text) {
+          out += j.text;
+          slot.entry.content = out;
+          slot.body.innerHTML = renderMd(out);
+          $('chat').scrollTop = $('chat').scrollHeight;
+        }
+        if (j.result) {
+          const res = j.result;
+          const t = res.timings || {};
+          const fr = res.finish_reason ? ` · ${res.finish_reason}` : '';
+          $('st_ttft').textContent = `${res.ttft ?? '—'}s / ${res.seconds}s${fr}`;
+          if (res.request_params) {
+            const rp = res.request_params;
+            const ctk = rp.chat_template_kwargs || {};
+            const th = ctk.reasoning_effort ? `thinking=${ctk.enable_thinking}(effort=${ctk.reasoning_effort})` : (ctk.enable_thinking !== undefined ? `thinking=${ctk.enable_thinking}` : 'thinking=auto');
+            $('req_params_line').textContent = `Actual request: max_tokens=${rp.max_tokens} · ${th} · temp=${rp.temperature} · top_p=${rp.top_p ?? '—'} · top_k=${rp.top_k ?? '—'} · min_p=${rp.min_p ?? '—'} · pres=${rp.presence_penalty ?? '—'} · rep=${rp.repeat_penalty ?? '—'}`;
+          }
+          if (res.cancelled_by_owner || res.finish_reason === 'cancelled') {
+            const msg = 'Generation cancelled by owner (partial response preserved; model remains loaded).';
+            slot.entry.notice = msg;
+            if (!out) slot.body.innerHTML = '';
+            slot.noticeEl.textContent = msg;
+            slot.noticeEl.style.display = 'block';
+          } else if (res.finish_reason === 'length' && !out) {
+            const msg = 'Incomplete reasoning: truncated at max_tokens (finish_reason=length) with no final answer delivered.';
+            slot.entry.notice = msg;
+            slot.body.innerHTML = '';
+            slot.noticeEl.textContent = msg;
+            slot.noticeEl.style.display = 'block';
+          } else if (res.finish_reason === 'length') {
+            const msg = 'Output truncated at max_tokens (finish_reason=length).';
+            slot.entry.notice = msg;
+            slot.noticeEl.textContent = msg;
+            slot.noticeEl.style.display = 'block';
+          } else if (!out && reason) {
+            const msg = `Model emitted reasoning without a final answer (finish_reason=${res.finish_reason || 'unknown'}).`;
+            slot.entry.notice = msg;
+            slot.body.innerHTML = '';
+            slot.noticeEl.textContent = msg;
+            slot.noticeEl.style.display = 'block';
+          } else if (!out) {
+            slot.body.innerHTML = '<em>[No output returned.]</em>';
+          }
+          const pt = typeof t.prompt_per_second === 'number' ? t.prompt_per_second.toFixed(1) : '—';
+          const gt = typeof t.predicted_per_second === 'number' ? t.predicted_per_second.toFixed(1) : '—';
+          $('st_tps').textContent = `${pt} / ${gt} t/s`;
+          const sm = res.server_metrics || {};
+          $('st_ctx').textContent = sm.ctx_used !== null && sm.ctx_used !== undefined ? `${sm.ctx_used} / ${sm.ctx_allocated}` : `Unavailable / ${sm.ctx_allocated || '—'}`;
+          $('st_spec').textContent = sm.speculative_supported ? JSON.stringify(sm.speculative_stats) : 'Unavailable';
+          if (!bench) messages = [...m, { role: 'assistant', content: out }];
+          historyLoad();
+        }
+      }
+    }
+  } catch (e) { setError(e); }
+  finally {
+    isGenerating = false;
+    $('stop_gen').disabled = true;
+    $('send').disabled = $('bench').disabled = !ready;
+  }
+}
+
+function fmt(v, s = '') { return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(1) + s : 'Unavailable'; }
+
+function drawChart(canvasId, series, colors, maxY) {
+  const c = $(canvasId), g = c.getContext('2d'), w = c.width, h = c.height;
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#24303e';
+  for (let i = 1; i < 4; i++) {
+    const y = (h / 4) * i;
+    g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+  }
+  colors.forEach((color, k) => {
+    g.strokeStyle = color;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    let active = false;
+    series.forEach((s, i) => {
+      const val = s[k];
+      if (!Number.isFinite(val)) { active = false; return; }
+      const x = i * w / 59;
+      const y = h - Math.min(1, Math.max(0, val / maxY)) * (h - 6) - 3;
+      if (active) g.lineTo(x, y); else g.moveTo(x, y);
+      active = true;
+    });
+    g.stroke();
+  });
+}
+
+let lastActiveCfg = null;
+function syncFormToRunning(manual = false) {
+  const ac = lastActiveCfg;
+  if (!ac || !ac.model) { if (manual) setError('No active server configuration to sync.'); return; }
+  const map = {
+    exe: ac.exe, model: ac.model, projector: ac.projector || '',
+    context: ac.context, layers: ac.layers, moe: ac.moe ?? '',
+    kv_k: ac.kv_k || '', kv_v: ac.kv_v || '',
+    batch: ac.batch ?? 512, ubatch: ac.ubatch ?? 512,
+    extra_args: ac.extra_args || '', port: ac.port || 8797
+  };
+  for (const [k, v] of Object.entries(map)) {
+    if ($(k) && v !== undefined) { $(k).value = v; localStorage.setItem('wb_' + k, v); }
+  }
+  $('flash_attn').checked = !!ac.flash_attn;
+  $('lazy').checked = !!ac.lazy;
+  if (ac.profile_name && $('profile_select')) {
+    $('profile_select').value = ac.profile_name;
+  }
+  const sm = ac.sampling || {};
+  for (const k of ['max_tokens','temperature','top_p','top_k','min_p','repeat_penalty','presence_penalty','seed']) {
+    if (sm[k] !== undefined && $(k)) { $(k).value = sm[k]; localStorage.setItem('wb_' + k, sm[k]); }
+  }
+  if (sm.reasoning_effort === 'low') {
+    $('enable_thinking').value = 'low';
+    localStorage.setItem('wb_enable_thinking', 'low');
+  } else if (sm.enable_thinking !== undefined) {
+    $('enable_thinking').value = sm.enable_thinking === false ? 'false' : (sm.enable_thinking === true ? 'true' : 'auto');
+    localStorage.setItem('wb_enable_thinking', $('enable_thinking').value);
+  }
+  inspectExe();
+  if (manual) setError('Synchronized proposed form to currently running server.');
+}
+
+async function poll() {
+  try {
+    const j = await api('/state');
+    ready = j.ready; running = j.running;
+    const st = $('status');
+    st.textContent = ready ? (j.busy ? 'GENERATING' : 'MODEL READY') : (running ? 'LOADING' : 'IDLE');
+    st.className = 'pill' + (j.busy ? ' busy' : (!running ? ' off' : ''));
+    $('send').disabled = $('bench').disabled = !ready || j.busy;
+    $('stop_gen').disabled = !j.busy;
+
+    lastActiveCfg = (running && j.active_config && j.active_config.model) ? j.active_config : null;
+    if (lastActiveCfg) {
+      const ac = lastActiveCfg;
+      const mName = ac.model.split(/[\\/]/).pop();
+      const bld = ac.runtime && ac.runtime.build ? 'b' + ac.runtime.build : '?';
+      const sm = ac.sampling || {};
+      $('running_cfg_body').innerHTML = `
+        <div><strong>${escHtml(mName)}</strong> (${escHtml(bld)} · port ${ac.port})</div>
+        <div>Profile: ${escHtml(ac.profile_name || 'Custom')}</div>
+        <div>Context: ${ac.context} · Layers: ${ac.layers} · FlashAttn: ${ac.flash_attn ? 'on' : 'off'}</div>
+        ${sm.max_tokens ? `<div>Profile sampling: max_tokens=${sm.max_tokens}, thinking=${sm.enable_thinking ?? 'auto'}, temp=${sm.temperature}</div>` : ''}
+      `;
+      const syncKey = JSON.stringify([ac.exe, ac.model, ac.context, ac.port, ac.profile_name]);
+      if (lastSyncedKey !== syncKey) {
+        lastSyncedKey = syncKey;
+        syncFormToRunning(false);
+      }
+    } else {
+      $('running_cfg_body').textContent = 'No model currently running.';
+      lastSyncedKey = null;
+    }
+
+    const t = j.telemetry || {};
+    $('gpu').textContent = t.gpu || 'NVIDIA telemetry unavailable';
+
+    let dRead = null, dWrite = null;
+    const now = performance.now();
+    if (lastDisk && typeof t.disk_read_bytes === 'number') {
+      const dt = (now - lastDisk.t) / 1000;
+      if (dt > 0) {
+        dRead = (t.disk_read_bytes - lastDisk.r) / dt / 2**20;
+        dWrite = (t.disk_write_bytes - lastDisk.w) / dt / 2**20;
+      }
+    }
+    if (typeof t.disk_read_bytes === 'number') {
+      lastDisk = { r: t.disk_read_bytes, w: t.disk_write_bytes || 0, t: now };
+    }
+
+    const tiles = [
+      ['VRAM', typeof t.vram === 'number' ? `${(t.vram/1024).toFixed(2)} / ${(t.vram_total/1024).toFixed(1)} GiB` : 'Unavailable'],
+      ['System RAM', typeof t.ram === 'number' ? `${t.ram.toFixed(1)} / ${t.ram_total.toFixed(1)} GiB` : 'Unavailable'],
+      ['GPU Util', fmt(t.gpu_util, ' %')],
+      ['CPU Util', fmt(t.cpu, ' %')],
+      ['GPU Temp', fmt(t.temp, ' °C')],
+      ['GPU Power', fmt(t.power, ' W')],
+      ['Pagefile / Swap*', typeof t.swap === 'number' ? `${t.swap.toFixed(2)} / ${t.swap_total.toFixed(1)} GiB` : 'Unavailable'],
+      ['SSD Read / Write', dRead !== null ? `${dRead.toFixed(1)} / ${dWrite.toFixed(1)} MiB/s` : 'Sampling...']
+    ];
+    $('metrics').replaceChildren(...tiles.map(([n, v]) => {
+      const e = document.createElement('div'); e.className = 'tile';
+      e.innerHTML = `<small>${n}</small><strong>${v}</strong>`;
+      return e;
+    }));
+
+    samplesPct.push([t.gpu_util, t.vram_total ? (t.vram / t.vram_total * 100) : NaN, t.ram_total ? (t.ram / t.ram_total * 100) : NaN, t.cpu]);
+    if (samplesPct.length > 60) samplesPct.shift();
+    drawChart('graph_pct', samplesPct, ['#91d9b4', '#82b9ff', '#e6b765', '#c3a6ff'], 100);
+
+    samplesDisk.push([dRead ?? NaN, dWrite ?? NaN]);
+    if (samplesDisk.length > 60) samplesDisk.shift();
+    const maxDisk = Math.max(50, ...samplesDisk.flat().filter(Number.isFinite));
+    drawChart('graph_disk', samplesDisk, ['#76e4f7', '#ff9f87'], maxDisk);
+
+    if (j.server_metrics) {
+      const sm = j.server_metrics;
+      $('st_ctx').textContent = sm.ctx_used !== null && sm.ctx_used !== undefined ? `${sm.ctx_used} / ${sm.ctx_allocated}` : `Unavailable / ${sm.ctx_allocated || '—'}`;
+      $('st_spec').textContent = sm.speculative_supported ? JSON.stringify(sm.speculative_stats) : 'Unavailable';
+    }
+
+    if (!pauseLogs) {
+      const logEl = $('logs'), v = (j.logs || []).join('\n');
+      if (logEl.textContent !== v) { logEl.textContent = v; logEl.scrollTop = logEl.scrollHeight; }
+    }
+  } catch (e) {
+    $('status').textContent = 'OFFLINE';
+    $('status').className = 'pill off';
+    ready = false;
+  } finally {
+    setTimeout(poll, 2000);
+  }
+}
+
+async function historyLoad() {
+  try {
+    historyRows = await api('/history');
+    const body = $('history_body');
+    body.replaceChildren(...historyRows.slice().reverse().map((x, idx) => {
+      const origIdx = historyRows.length - 1 - idx;
+      const t = x.timings || {};
+      const pk = x.peak_sampled || {};
+      const mName = (x.model || '').split(/[\\/]/).pop() || '—';
+      const bld = (x.runtime && x.runtime.build) ? 'b' + x.runtime.build : '—';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="checkbox" class="cmp-chk" data-idx="${origIdx}"></td>
+        <td>${escHtml(x.date || '')}</td>
+        <td>${escHtml(x.label || '')}</td>
+        <td title="${escHtml(x.model || '')}">${escHtml(mName)}</td>
+        <td>${escHtml(bld)}</td>
+        <td>${x.ttft ?? '—'}s</td>
+        <td>${x.seconds ?? '—'}s</td>
+        <td>${typeof t.prompt_per_second === 'number' ? t.prompt_per_second.toFixed(1) : '—'}</td>
+        <td>${typeof t.predicted_per_second === 'number' ? t.predicted_per_second.toFixed(1) : '—'}</td>
+        <td>${typeof pk.vram === 'number' ? pk.vram.toFixed(0) + ' MiB' : '—'}</td>
+      `;
+      return tr;
+    }));
+  } catch (e) { setError(e); }
+}
+
+function compareSelected() {
+  const idxs = [...document.querySelectorAll('.cmp-chk:checked')].map(el => Number(el.dataset.idx));
+  const box = $('compare_box');
+  if (idxs.length < 2) {
+    box.style.display = 'block';
+    box.textContent = 'Select at least 2 recorded runs to compare.';
+    return;
+  }
+  const rows = idxs.map(i => historyRows[i]).filter(Boolean);
+  let html = '<strong>Side-by-Side Comparison</strong><table><thead><tr><th>Metric</th>' + rows.map(r => `<th>${escHtml((r.model||'').split(/[\\/]/).pop())} (${escHtml(r.label)})</th>`).join('') + '</tr></thead><tbody>';
+  const metrics = [
+    ['Date', r => r.date],
+    ['Runtime Build', r => r.runtime?.build ? 'b' + r.runtime.build : '—'],
+    ['TTFT (s)', r => r.ttft ?? '—'],
+    ['Total (s)', r => r.seconds ?? '—'],
+    ['Prompt (t/s)', r => typeof r.timings?.prompt_per_second === 'number' ? r.timings.prompt_per_second.toFixed(2) : '—'],
+    ['Gen (t/s)', r => typeof r.timings?.predicted_per_second === 'number' ? r.timings.predicted_per_second.toFixed(2) : '—'],
+    ['Peak VRAM (MiB)', r => r.peak_sampled?.vram ?? '—'],
+    ['Peak RAM (GiB)', r => typeof r.peak_sampled?.ram === 'number' ? r.peak_sampled.ram.toFixed(2) : '—']
+  ];
+  for (const [label, fn] of metrics) {
+    html += `<tr><td>${label}</td>` + rows.map(r => `<td>${escHtml(fn(r))}</td>`).join('') + '</tr>';
+  }
+  html += '</tbody></table>';
+  box.innerHTML = html;
+  box.style.display = 'block';
+}
+
+function renderCatalog() {
+  const q = $('filter').value.toLowerCase(), cat = $('category').value;
+  const rows = catalog.filter(x => (!cat || x.category === cat) && JSON.stringify(x).toLowerCase().includes(q));
+  $('count').textContent = `${rows.length} of ${catalog.length} repositories · pinned snapshot`;
+  $('catalog').replaceChildren(...rows.map(x => {
+    const e = document.createElement('div'); e.className = 'entry';
+    const a = document.createElement('a');
+    a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = x.name;
+    const p = document.createElement('div');
+    p.innerHTML = `<small>${escHtml(x.category)} · ${escHtml(x.evidence)} · ${escHtml(x.note)}</small>`;
+    e.append(a, p);
+    return e;
+  }));
+}
+
+api('/config').then(cfg => {
+  if ($('hdr_sub')) $('hdr_sub').textContent = `Standalone Local Inference Laboratory · Ports ${cfg.ui_port} / ${cfg.default_llama_port} · v0.3.0`;
+  if (!$('root').value && cfg.models_dir) $('root').value = cfg.models_dir;
+  if (!localStorage.getItem('wb_port') && cfg.default_llama_port) $('port').value = cfg.default_llama_port;
+}).catch(() => {});
+api('/catalog').then(j => {
+  catalog = j;
+  for (const c of new Set(j.map(x => x.category))) $('category').add(new Option(c, c));
+  renderCatalog();
+});
+$('prompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!$('send').disabled) run(false);
+  }
+});
+loadProfiles();
+loadRuntimes();
+historyLoad();
+poll();
+</script>
+</body>
+</html>

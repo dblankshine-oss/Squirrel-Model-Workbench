@@ -1,0 +1,30 @@
+# Local user configuration and runtime data
+config.json
+profiles.json
+results.jsonl
+*.log
+
+# Local models and runtimes (never commit weights or binaries)
+models/
+runtimes/
+*.gguf
+*.safetensors
+*.onnx
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.exe
+*.dll
+*.zip
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/

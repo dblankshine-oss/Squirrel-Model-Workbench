@@ -1,0 +1,8 @@
+{
+  "ui_host": "127.0.0.1",
+  "ui_port": 8795,
+  "default_llama_port": 8797,
+  "models_dir": "",
+  "runtimes_dir": "./runtimes",
+  "auto_open_browser": true
+}
